@@ -12,7 +12,7 @@ const DB_PATH = path.join(__dirname, 'data', 'db.json');
 const BLOG_UPLOAD_DIR = path.join(__dirname, 'public', 'images', 'blogs');
 
 const CATEGORY_UPLOAD_DIR = path.join(__dirname, 'public', 'images', 'categories');
-fs.mkdirSync(CATEGORY_UPLOAD_DIR, { recursive: true });
+// fs.mkdirSync(CATEGORY_UPLOAD_DIR, { recursive: true });
 
 const categoryStorage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, CATEGORY_UPLOAD_DIR),
@@ -43,7 +43,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 if (!fs.existsSync(path.join(__dirname, 'data'))) {
   fs.mkdirSync(path.join(__dirname, 'data'));
 }
-fs.mkdirSync(BLOG_UPLOAD_DIR, { recursive: true });
+// fs.mkdirSync(BLOG_UPLOAD_DIR, { recursive: true });
 
 function readDB() {
   return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
