@@ -150,6 +150,15 @@ body {
   display: none;
 }
 
+/* .mobile-menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--gold);
+  font-size: 1.5rem;
+  cursor: pointer;
+} */
+
 .mobile-menu-btn {
   display: none;
   background: none;
@@ -157,6 +166,10 @@ body {
   color: var(--gold);
   font-size: 1.5rem;
   cursor: pointer;
+  padding: 10px;
+  position: relative;
+  z-index: 9999;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Page Routing */
@@ -1144,6 +1157,7 @@ body {
   }
   .mobile-menu-btn {
     display: block;
+    pointer-events: auto;
   }
   .nav-links {
     display: none;
