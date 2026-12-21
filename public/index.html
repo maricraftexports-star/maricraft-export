@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      MARICRAFT EXPORTS | Brass Chandeliers, Wall Sconces &amp; Luxury
+      Handicrafts
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/public/css/style.css" />
+  </head>
+  <body>
+    <!-- Top Announcement Bar -->
+    <div class="top-bar">
+      <span
+        >Direct Manufacturer &amp; Worldwide Exporter of Architectural Brass
+        Lighting &amp; Luxury Handicrafts</span
+      >
+      <div class="top-bar-links">
+        <a href="https://wa.me/918077898463" target="_blank"
+          ><i class="fab fa-whatsapp"></i> +91-8077898463</a
+        >
+        <a href="mailto:maricraftexports@gmail.com"
+          ><i class="far fa-envelope"></i> maricraftexports@gmail.com</a
+        >
+      </div>
+    </div>
+
+    <!-- Main Header & Navigation -->
+    <header class="navbar">
+      <div class="container nav-container">
+        <a href="#home" class="brand-logo" onclick="navigateTo('home')">
+          <span class="brand-title">MARICRAFT</span>
+          <span class="brand-sub">EXPORTS</span>
+        </a>
+
+        <button
+          class="mobile-menu-btn"
+          id="mobileMenuBtn"
+          aria-label="Toggle Menu"
+        >
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <nav class="nav-links" id="navLinks">
+          <a
+            href="#home"
+            data-page="home"
+            class="nav-link active"
+            onclick="navigateTo('home')"
+            >Home</a
+          >
+          <a
+            href="#products"
+            data-page="products"
+            class="nav-link"
+            onclick="navigateTo('products', 'all')"
+            >Products</a
+          >
+          <a
+            href="#blog"
+            data-page="blog"
+            class="nav-link"
+            onclick="navigateTo('blog')"
+            >Blog</a
+          >
+          <a
+            href="#contact"
+            data-page="contact"
+            class="nav-link"
+            onclick="navigateTo('contact')"
+            >Contact Us</a
+          >
+          <a
+            href="#admin"
+            data-page="admin"
+            class="nav-link admin-pill"
+            onclick="navigateTo('admin')"
+            ><i class="fas fa-lock"></i> Admin</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <!-- ================= HOME PAGE ================= -->
+    <main id="page-home" class="page-section active">
+      <!-- Hero Carousel with Smooth Crossfade & Ken Burns Transition -->
+      <section class="hero-slider">
+        <div
+          class="slide active"
+          style="
+            background-image:
+              linear-gradient(rgba(12, 11, 10, 0.55), rgba(12, 11, 10, 0.72)),
+              url('./images/bannerLamp.png');
+          "
+        >
+          <div class="container hero-content">
+            <p class="hero-eyebrow">ARCHITECTURAL LIGHTING MANUFACTURER</p>
+            <h1>Handcrafted Solid Brass Chandeliers &amp; Wall Sconces</h1>
+            <p class="hero-desc">
+              Bespoke sand-cast lighting fixtures engineered for luxury hotels,
+              heritage restorations, and discerning interiors worldwide.
+            </p>
+            <div class="hero-actions">
+              <button
+                class="btn btn-gold"
+                onclick="navigateTo('products', 'chandeliers')"
+              >
+                Explore Lighting Catalogue
+              </button>
+              <button
+                class="btn btn-outline"
+                onclick="
+                  openQuoteModal('Custom Architectural Chandelier', 'CUSTOM-01')
+                "
+              >
+                Request Custom Quote
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="slide"
+          style="
+            background-image:
+              linear-gradient(rgba(12, 11, 10, 0.55), rgba(12, 11, 10, 0.72)),
+              url('./images/compass.png');
+          "
+        >
+          <div class="container hero-content">
+            <p class="hero-eyebrow">NAUTICAL &amp; OPTICAL HERITAGE</p>
+            <h1>Precision Brass Compasses, Telescopes &amp; Sand Timers</h1>
+            <p class="hero-desc">
+              Authentic maritime instruments, binoculars, and desk magnifiers
+              crafted from solid virgin brass and seasoned hardwoods.
+            </p>
+            <div class="hero-actions">
+              <button
+                class="btn btn-gold"
+                onclick="navigateTo('products', 'nautical')"
+              >
+                View Nautical Range
+              </button>
+              <button class="btn btn-outline" onclick="navigateTo('contact')">
+                Partner With Us
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="slide"
+          style="
+            background-image:
+              linear-gradient(rgba(12, 11, 10, 0.55), rgba(12, 11, 10, 0.72)),
+              url('./images/bannerAnimal.png');
+          "
+        >
+          <div class="container hero-content">
+            <p class="hero-eyebrow">ARTISANAL DECOR &amp; TABLEWARE</p>
+            <h1>
+              Animal Sculptures, Metal Urns &amp; Inlaid Wooden Chess Boards
+            </h1>
+            <p class="hero-desc">
+              Heirloom brass wine goblets, ceremonial candlesticks, and
+              hand-rubbed Sheesham chess sets exported directly from our
+              workshops.
+            </p>
+            <div class="hero-actions">
+              <button
+                class="btn btn-gold"
+                onclick="navigateTo('products', 'all')"
+              >
+                Browse Full Catalogue
+              </button>
+              <button class="btn btn-outline" onclick="navigateTo('blog')">
+                Our Craftsmanship
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button
+          class="slider-arrow prev"
+          onclick="changeSlide(-1)"
+          aria-label="Previous Slide"
+        >
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <button
+          class="slider-arrow next"
+          onclick="changeSlide(1)"
+          aria-label="Next Slide"
+        >
+          <i class="fas fa-chevron-right"></i>
+        </button>
+        <div class="slider-dots" id="sliderDots">
+          <span class="dot active" onclick="goToSlide(0)"></span>
+          <span class="dot" onclick="goToSlide(1)"></span>
+          <span class="dot" onclick="goToSlide(2)"></span>
+        </div>
+      </section>
+
+      <!-- Brand Heritage Strip -->
+      <section class="heritage-section">
+        <div class="container heritage-grid">
+          <div class="heritage-text">
+            <span class="section-tag">ABOUT MARICRAFT EXPORTS</span>
+            <h2>
+              Bridging Timeless Indian Metalcraft with Modern Architectural
+              Luxury
+            </h2>
+            <p>
+              At <strong>MARICRAFT EXPORTS</strong>, we unite generations of
+              master metalworkers, foundry artisans, and woodcrafters to produce
+              export-grade brass lighting, nautical instruments, and luxury home
+              accents. Every piece is individually cast, hand-finished, and
+              quality-inspected to meet international wholesale, hospitality,
+              and interior design specifications.
+            </p>
+            <div class="stats-row">
+              <div class="stat-box">
+                <strong>100%</strong>
+                <span>Solid Virgin Brass</span>
+              </div>
+              <div class="stat-box">
+                <strong>OEM / ODM</strong>
+                <span>Custom Finishes &amp; Sizes</span>
+              </div>
+              <div class="stat-box">
+                <strong>Global</strong>
+                <span>Export Packaging</span>
+              </div>
+            </div>
+          </div>
+          <div class="heritage-image">
+            <img
+              src="./images/chandelier1.jpg"
+              alt="Handcrafted Brass Wall Sconce"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- Product Categories Overview Grid (Each with View Catalogue Button at Bottom) -->
+      <section class="categories-section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-tag">CURATED COLLECTIONS</span>
+            <h2>Explore Our Product Categories</h2>
+            <p>
+              Select any category below to view the complete product catalogue
+              and request direct factory quotations.
+            </p>
+          </div>
+
+          <div class="category-grid" id="categoriesGrid">
+            <!-- Category 1 -->
+            <div class="category-card">
+              <div class="category-img-wrap">
+                <img
+                  src="./images/wallSconce.jpg"
+                  alt="Brass Chandeliers & Wall Sconces"
+                />
+              </div>
+              <div class="category-body">
+                <h3>Brass Chandeliers &amp; Wall Sconces</h3>
+                <p>
+                  Multi-tier imperial chandeliers, scrolled candle sconces, and
+                  bespoke architectural brass lighting fixtures.
+                </p>
+                <button
+                  class="btn btn-catalogue"
+                  onclick="navigateTo('products', 'chandeliers')"
+                >
+                  View Catalogue <i class="fas fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Category 2 -->
+            <div class="category-card">
+              <div class="category-img-wrap">
+                <img
+                  src="./images/sandTimer.jpg"
+                  alt="Sand Timers & Brass Compasses"
+                />
+              </div>
+              <div class="category-body">
+                <h3>Sand Timers </h3>
+                <p>
+                  Gimbaled maritime hourglasses, pocket sundial compasses, and
+                  engraved nautical navigation collectibles.
+                </p>
+                <button
+                  class="btn btn-catalogue"
+                  onclick="navigateTo('products', 'nautical')"
+                >
+                  View Catalogue <i class="fas fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+
+          
+            <!-- Category 3 -->
+            <div class="category-card">
+              <div class="category-img-wrap">
+                <img
+                  src="./images/telescope.jpg"
+                  alt="Telescopes, Binoculars & Magnifying Glasses"
+                />
+              </div>
+              <div class="category-body">
+                <h3>Telescopes, Binoculars &amp; Magnifiers</h3>
+                <p>
+                  Tripod harbor spyglasses, leather-wrapped admiralty
+                  binoculars, and desk reading magnifying glasses.
+                </p>
+                <button
+                  class="btn btn-catalogue"
+                  onclick="navigateTo('products', 'optics')"
+                >
+                  View Catalogue <i class="fas fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Category 4 -->
+            <div class="category-card">
+              <div class="category-img-wrap">
+                <img
+                  src="./images/animalStatue.jpg"
+                  alt="Brass Animal Statues"
+                />
+              </div>
+              <div class="category-body">
+                <h3>Animal Statues &amp; Sculptures</h3>
+                <p>
+                  Lost-wax cast solid brass horses, elephants, stags, and
+                  wildlife figurines mounted on marble plinths.
+                </p>
+                <button
+                  class="btn btn-catalogue"
+                  onclick="navigateTo('products', 'sculptures')"
+                >
+                  View Catalogue <i class="fas fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Category 5 -->
+            <div class="category-card">
+              <div class="category-img-wrap">
+                <img
+                  src="./images/candleStand.png"
+                  alt="Candlesticks, Metal Urns & Brass Wine Glasses"
+                  
+                />
+              </div>
+              <div class="category-body">
+                <h3>Candlesticks, Metal Urns &amp; Wine Glasses</h3>
+                <p>
+                  Baroque altar candelabras, hammered brass wine goblets,
+                  chalices, and chased decorative amphora urns.
+                </p>
+                <button
+                  class="btn btn-catalogue"
+                  onclick="navigateTo('products', 'candlesticks')"
+                >
+                  View Catalogue <i class="fas fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Category 6 -->
+            <div class="category-card">
+              <div class="category-img-wrap">
+                <img
+                  src="https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=800&q=80"
+                  alt="Wooden Chess Boards"
+                />
+              </div>
+              <div class="category-body">
+                <h3>Wooden Chess Boards</h3>
+                <p>
+                  Handcrafted Sheesham &amp; Boxwood tournament chess boards
+                  with weighted Staunton pieces and brass accents.
+                </p>
+                <button
+                  class="btn btn-catalogue"
+                  onclick="navigateTo('products', 'wooden')"
+                >
+                  View Catalogue <i class="fas fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= PRODUCTS CATALOGUE PAGE ================= -->
+    <section id="page-products" class="page-section">
+      <div class="page-banner">
+        <div class="container">
+          <span class="section-tag">EXPORT CATALOGUE</span>
+          <h1>Handcrafted Product Collections</h1>
+          <p>
+            Click <strong>"Get Quote"</strong> on any item to send your quantity
+            and delivery details directly to our Email or WhatsApp.
+          </p>
+        </div>
+      </div>
+
+      <div class="container catalogue-controls">
+        <div class="filter-tabs" id="categoryFilterTabs">
+          <button
+            class="filter-btn active"
+            data-cat="all"
+            onclick="filterProducts('all')"
+          >
+            All Products
+          </button>
+          <button
+            class="filter-btn"
+            data-cat="chandeliers"
+            onclick="filterProducts('chandeliers')"
+          >
+            Chandeliers &amp; Sconces
+          </button>
+          <button
+            class="filter-btn"
+            data-cat="nautical"
+            onclick="filterProducts('nautical')"
+          >
+            Sand Timers &amp; Compasses
+          </button>
+          <button
+            class="filter-btn"
+            data-cat="optics"
+            onclick="filterProducts('optics')"
+          >
+            Telescopes &amp; Optics
+          </button>
+          <button
+            class="filter-btn"
+            data-cat="sculptures"
+            onclick="filterProducts('sculptures')"
+          >
+            Animal Statues
+          </button>
+          <button
+            class="filter-btn"
+            data-cat="candlesticks"
+            onclick="filterProducts('candlesticks')"
+          >
+            Candlesticks, Urns &amp; Wine Glass
+          </button>
+          <button
+            class="filter-btn"
+            data-cat="wooden"
+            onclick="filterProducts('wooden')"
+          >
+            Wooden Chess Boards
+          </button>
+        </div>
+
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input
+            type="text"
+            id="productSearchInput"
+            placeholder="Search by product name or SKU..."
+            oninput="renderProductsGrid()"
+          />
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="products-grid" id="productsGrid">
+          <!-- Populated dynamically via JS from Node.js API -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BLOG PAGE ================= -->
+    <section id="page-blog" class="page-section">
+      <div class="page-banner">
+        <div class="container">
+          <span class="section-tag">JOURNAL &amp; INSIGHTS</span>
+          <h1>Craftsmanship, Heritage &amp; Export Stories</h1>
+          <p>
+            Behind the scenes at MARICRAFT EXPORTS — foundry techniques,
+            architectural lighting trends, and global trade.
+          </p>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="blog-grid" id="blogGrid">
+          <!-- Populated dynamically via JS from Node.js API -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTACT US PAGE ================= -->
+    <section id="page-contact" class="page-section">
+      <div class="page-banner">
+        <div class="container">
+          <span class="section-tag">GET IN TOUCH</span>
+          <h1>Contact MARICRAFT EXPORTS</h1>
+          <p>
+            Reach out for wholesale pricing, bespoke custom designs, OEM
+            manufacturing, or sample orders.
+          </p>
+        </div>
+      </div>
+
+      <div class="container contact-layout">
+        <div class="contact-info-card">
+          <h3>Direct Export Desk</h3>
+          <p>
+            Connect with our export team directly via WhatsApp, Email, or
+            Instagram for rapid quotations.
+          </p>
+
+          <div class="contact-detail-item">
+            <i class="fas fa-building"></i>
+            <div>
+              <strong>Company Name</strong>
+              <span>MARICRAFT EXPORTS</span>
+            </div>
+          </div>
+
+          <div class="contact-detail-item">
+            <i class="fab fa-whatsapp"></i>
+            <div>
+              <strong>WhatsApp / Phone</strong>
+              <a href="https://wa.me/918077898463" target="_blank"
+                >+91-8077898463</a
+              >
+            </div>
+          </div>
+
+          <div class="contact-detail-item">
+            <i class="far fa-envelope"></i>
+            <div>
+              <strong>Official Email</strong>
+              <a href="mailto:maricraftexports@gmail.com"
+                >maricraftexports@gmail.com</a
+              >
+            </div>
+          </div>
+
+          <div class="contact-detail-item">
+  <i class="fab fa-instagram"></i>
+  <div>
+    <strong>Instagram</strong>
+    <a
+      href="https://www.instagram.com/maricraftexports?cnvx=MXQxbnN3NW9nNG9tZQ%3D%3D&utm_source=qr"
+      target="_blank"
+      rel="noopener noreferrer"
+      >Maricraft Exports</a
+    >
+  </div>
+</div>
+        </div>
+
+        <div class="contact-form-card">
+          <h3>Send Business Inquiry</h3>
+          <form id="contactPageForm" onsubmit="handleContactSubmit(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Your Name *</label>
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  placeholder="Enter full name"
+                />
+              </div>
+              <div class="form-group">
+                <label>Phone / WhatsApp Number *</label>
+                <input
+                  type="tel"
+                  name="phone"
+                  required
+                  placeholder="+1 / +91 ..."
+                />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Email Address *</label>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  placeholder="you@company.com"
+                />
+              </div>
+              <div class="form-group">
+                <label>Estimated Order Quantity</label>
+                <input
+                  type="text"
+                  name="quantity"
+                  placeholder="e.g. 25 Pieces / 1 Container"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Shipping / Company Address</label>
+              <input
+                type="text"
+                name="address"
+                placeholder="City, Country / Postal Code"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Comments &amp; Product Requirements *</label>
+              <textarea
+                name="comments"
+                rows="4"
+                required
+                placeholder="Mention products of interest (e.g., Brass Chandeliers, Wall Sconces, Compasses)..."
+              ></textarea>
+            </div>
+
+            <div class="dual-submit-btns">
+              <button
+                type="submit"
+                data-channel="whatsapp"
+                class="btn btn-whatsapp"
+              >
+                <i class="fab fa-whatsapp"></i> Send via WhatsApp
+              </button>
+              <button type="submit" data-channel="email" class="btn btn-gold">
+                <i class="far fa-envelope"></i> Send to Email
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ADMIN PANEL PAGE ================= -->
+    <section id="page-admin" class="page-section">
+      <div class="container admin-wrapper">
+        <!-- Login Box -->
+        <div id="adminLoginBox" class="admin-login-card">
+          <span class="section-tag">RESTRICTED ACCESS</span>
+          <h2>MARICRAFT EXPORTS Admin Panel</h2>
+          <p>
+            Sign in to manage products, review customer quote inquiries, and
+            publish blog articles.
+          </p>
+          <form onsubmit="handleAdminLogin(event)">
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="adminUser" required />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input
+                type="password"
+                id="adminPass"
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn-gold full-width">
+              Login to Dashboard
+            </button>
+          </form>
+        </div>
+
+        <!-- Authenticated Dashboard -->
+        <div id="adminDashboard" class="admin-dashboard" style="display: none">
+          <div class="admin-topbar">
+            <div>
+              <h2>MARICRAFT EXPORTS — Admin Dashboard</h2>
+              <p>
+                Manage your live catalogue, customer inquiries, and editorial
+                blog posts.
+              </p>
+            </div>
+            <button class="btn btn-outline" onclick="adminLogout()">
+              Logout
+            </button>
+          </div>
+
+          <div class="admin-tabs">
+            <button
+              class="admin-tab-btn active"
+              onclick="switchAdminTab('inquiries', this)"
+            >
+              Customer Inquiries (<span id="inqCount">0</span>)
+            </button>
+            <button
+              class="admin-tab-btn"
+              onclick="switchAdminTab('products', this)"
+            >
+              Manage Products (<span id="prodCount">0</span>)
+            </button>
+            <button class="admin-tab-btn"
+             onclick="switchAdminTab('categories', this)">Categories</button>
+
+            <button
+              class="admin-tab-btn"
+              onclick="switchAdminTab('blogs', this)"
+            >
+              Manage Blog Posts (<span id="blogCount">0</span>)
+            </button>
+          </div>
+
+          <!-- Tab 1: Inquiries -->
+          <div id="admin-tab-inquiries" class="admin-tab-panel active">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ID / Date</th>
+                    <th>Product</th>
+                    <th>Customer</th>
+                    <th>Qty &amp; Address</th>
+                    <th>Comments</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminInquiriesBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 2: Products -->
+          <div id="admin-tab-products" class="admin-tab-panel">
+            <div class="admin-split">
+              <form class="admin-form-box" onsubmit="handleAddProduct(event)">
+                <h3>Add New Product</h3>
+                <div class="form-group">
+                  <label>Product Title *</label>
+                  <input
+                    type="text"
+                    id="newProdName"
+                    required
+                    placeholder="e.g. 18-Arm Royal Brass Chandelier"
+                  />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>SKU Code</label>
+                    <input
+                      type="text"
+                      id="newProdSku"
+                      placeholder="e.g. MC-CH-110"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label>Category *</label>
+                    <select id="newProdCat" required>
+                      <option value="chandeliers">
+                        Brass Chandeliers &amp; Wall Sconces
+                      </option>
+                      <option value="nautical">
+                        Sand Timers &amp; Compasses
+                      </option>
+                      <option value="optics">
+                        Telescopes, Binoculars &amp; Magnifiers
+                      </option>
+                      <option value="sculptures">Animal Statues</option>
+                      <option value="candlesticks">
+                        Candlesticks, Urns &amp; Wine Glasses
+                      </option>
+                      <option value="wooden">Wooden Chess Boards</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Finish</label>
+                    <input
+                      type="text"
+                      id="newProdFinish"
+                      placeholder="e.g. Antique Brass"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label>MOQ</label>
+                    <input
+                      type="text"
+                      id="newProdMoq"
+                      placeholder="e.g. 5 Pieces"
+                    />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="newProdImg">Product Image</label>
+                  <input
+                    type="file"
+                    id="newProdImg"
+                    accept="image/*"
+                    required
+                  />
+                  <div
+                    id="prodImgPreviewWrap"
+                    style="margin-top: 8px; display: none"
+                  >
+                    <img
+                      id="prodImgPreview"
+                      src=""
+                      alt="Preview"
+                      style="
+                        max-width: 140px;
+                        max-height: 140px;
+                        border-radius: 6px;
+                        border: 1px solid #ccc;
+                      "
+                    />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Description</label>
+                  <textarea
+                    id="newProdDesc"
+                    rows="3"
+                    placeholder="Specifications, dimensions, material..."
+                  ></textarea>
+                </div>
+                <button type="submit" class="btn btn-gold full-width">
+                  + Publish Product
+                </button>
+              </form>
+
+              <div class="admin-list-box">
+                <h3>Current Catalogue Items</h3>
+                <div id="adminProductsList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Blogs -->
+<div id="admin-tab-blogs" class="admin-tab-panel">
+  <div class="admin-split">
+    <form class="admin-form-box" onsubmit="handleAddBlog(event)">
+      <h3>Publish Blog Post</h3>
+      <div class="form-group">
+        <label>Article Title *</label>
+        <input
+          type="text"
+          id="newBlogTitle"
+          required
+          placeholder="Article headline..."
+        />
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <input
+          type="text"
+          id="newBlogCat"
+          placeholder="e.g. Craftsmanship"
+        />
+      </div>
+      <div class="form-group">
+        <label>Cover Image (JPG, PNG, WebP)</label>
+        <input
+          type="file"
+          id="newBlogImg"
+          accept="image/jpeg, image/png, image/webp"
+        />
+      </div>
+      <div class="form-group">
+        <label>Article Content *</label>
+        <textarea
+          id="newBlogContent"
+          rows="5"
+          required
+          placeholder="Write full article text..."
+        ></textarea>
+      </div>
+      <button type="submit" class="btn btn-gold full-width">
+        + Publish Article
+      </button>
+    </form>
+
+    <div class="admin-list-box">
+      <h3>Published Articles</h3>
+      <div id="adminBlogsList"></div>
+    </div>
+  </div>
+</div>
+<!-- Tab: Categories -->
+<div id="admin-tab-categories" class="admin-tab-panel">
+  <div class="admin-split">
+    <form class="admin-form-box" onsubmit="handleAddCategory(event)">
+      <h3>Add New Category</h3>
+      <div class="form-group">
+        <label>Category Name *</label>
+        <input
+          type="text"
+          id="newCatName"
+          required
+          placeholder="e.g. Sand Timers"
+        />
+      </div>
+      <div class="form-group">
+        <label>Category Slug (optional)</label>
+        <input
+          type="text"
+          id="newCatSlug"
+          placeholder="e.g. sand-timers (auto-generated if blank)"
+        />
+      </div>
+      <div class="form-group">
+        <label>Category Image</label>
+        <input
+          type="file"
+          id="newCatImg"
+          accept="image/jpeg, image/png, image/webp"
+        />
+      </div>
+      <div class="form-group">
+        <label>Short Description</label>
+        <textarea
+          id="newCatDesc"
+          rows="3"
+          placeholder="Brief description shown on the category card..."
+        ></textarea>
+      </div>
+      <button type="submit" class="btn btn-gold full-width">
+        + Add Category
+      </button>
+    </form>
+
+    <div class="admin-list-box">
+      <h3>Current Categories</h3>
+      <div id="adminCategoriesList"></div>
+    </div>
+  </div>
+</div>
+</div> 
+      </div>   
+    </section>
+    <!-- ================= GET QUOTE MODAL ================= -->
+    <div id="quoteModal" class="modal-overlay">
+      <div class="modal-card">
+        <button
+          class="modal-close"
+          onclick="closeQuoteModal()"
+          aria-label="Close Modal"
+        >
+          &times;
+        </button>
+        <div class="modal-header">
+          <span class="section-tag">DIRECT FACTORY QUOTATION</span>
+          <h3 id="modalProductTitle">Request Product Quote</h3>
+          <p class="modal-sku">SKU: <span id="modalProductSku">MC-001</span></p>
+        </div>
+
+        <!-- Business Details Banner inside Query Form -->
+        <div class="form-business-strip">
+          <div><strong>MARICRAFT EXPORTS</strong></div>
+          <div><i class="fab fa-whatsapp"></i> +91-8077898463</div>
+          <div><i class="far fa-envelope"></i> maricraftexports@gmail.com</div>
+          <div><i class="fab fa-instagram"></i>
+    <a
+      href="https://www.instagram.com/maricraftexports?cnvx=MXQxbnN3NW9nNG9tZQ%3D%3D&utm_source=qr"
+      target="_blank"
+      rel="noopener noreferrer"
+      style="color: inherit; text-decoration: none;"
+      >Maricraft Exports</a
+    > </div>
+        </div>
+
+        <form id="quoteForm" onsubmit="handleQuoteSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input
+                type="text"
+                id="qName"
+                required
+                placeholder="Your Name / Company"
+              />
+            </div>
+            <div class="form-group">
+              <label>Phone / WhatsApp *</label>
+              <input
+                type="tel"
+                id="qPhone"
+                required
+                placeholder="+91 / International Code"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email Address *</label>
+              <input
+                type="email"
+                id="qEmail"
+                required
+                placeholder="buyer@domain.com"
+              />
+            </div>
+            <div class="form-group">
+              <label>Quantity Required *</label>
+              <input
+                type="text"
+                id="qQuantity"
+                required
+                placeholder="e.g. 20 Pieces"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Delivery Address *</label>
+            <input
+              type="text"
+              id="qAddress"
+              required
+              placeholder="Street, City, Country, Zip Code"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Comments / Finish &amp; Packaging Notes</label>
+            <textarea
+              id="qComments"
+              rows="3"
+              placeholder="Specify finish (Antique, Polished, Brushed), custom branding, or target port..."
+            ></textarea>
+          </div>
+
+          <div class="dual-submit-btns">
+            <button
+              type="submit"
+              data-channel="whatsapp"
+              class="btn btn-whatsapp"
+            >
+              <i class="fab fa-whatsapp"></i> Send on WhatsApp
+            </button>
+            <button type="submit" data-channel="email" class="btn btn-gold">
+              <i class="far fa-envelope"></i> Send to Email
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-col">
+          <div class="brand-logo">
+            <span class="brand-title">MARICRAFT</span>
+            <span class="brand-sub">EXPORTS</span>
+          </div>
+          <p class="footer-about">
+            Premier manufacturer and global exporter of solid brass chandeliers,
+            wall sconces, nautical compasses, telescopes, sand timers, animal
+            sculptures, candlesticks, metal urns, brass wine glasses, and inlaid
+            wooden chess boards.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Quick Navigation</h4>
+          <ul>
+            <li><a href="#home" onclick="navigateTo('home')">Home</a></li>
+            <li>
+              <a href="#products" onclick="navigateTo('products', 'all')"
+                >Products Catalogue</a
+              >
+            </li>
+            <li>
+              <a href="#blog" onclick="navigateTo('blog')"
+                >Craftsmanship Blog</a
+              >
+            </li>
+            <li>
+              <a href="#contact" onclick="navigateTo('contact')">Contact Us</a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Product Categories</h4>
+          <ul>
+            <li>
+              <a
+                href="#products"
+                onclick="navigateTo('products', 'chandeliers')"
+                >Brass Chandeliers &amp; Wall Sconces</a
+              >
+            </li>
+            <li>
+              <a href="#products" onclick="navigateTo('products', 'nautical')"
+                >Sand Timers &amp; Compasses</a
+              >
+            </li>
+            <li>
+              <a href="#products" onclick="navigateTo('products', 'optics')"
+                >Telescopes, Binoculars &amp; Magnifiers</a
+              >
+            </li>
+            <li>
+              <a href="#products" onclick="navigateTo('products', 'sculptures')"
+                >Animal Statues &amp; Metal Urns</a
+              >
+            </li>
+            <li>
+              <a href="#products" onclick="navigateTo('products', 'wooden')"
+                >Wooden Chess Boards</a
+              >
+            </li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Official Contact Details</h4>
+          <ul class="footer-contact-list">
+            <li>
+              <i class="fas fa-building"></i> <strong>MARICRAFT EXPORTS</strong>
+            </li>
+            <li>
+              <i class="fab fa-whatsapp"></i>
+              <a href="https://wa.me/918077898463" target="_blank"
+                >+91-8077898463</a
+              >
+            </li>
+            <li>
+              <i class="far fa-envelope"></i>
+              <a href="mailto:maricraftexports@gmail.com"
+                >maricraftexports@gmail.com</a
+              >
+            </li>
+            <li>
+  <i class="fab fa-instagram"></i>
+  <a
+    href="https://www.instagram.com/maricraftexports?cnvx=MXQxbnN3NW9nNG9tZQ%3D%3D&utm_source=qr"
+    target="_blank"
+    rel="noopener noreferrer"
+    >Maricraft Exports</a
+  >
+</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="container">
+          <p>
+            &copy; 2026 MARICRAFT EXPORTS. All Rights Reserved. | WhatsApp:
+            +91-8077898463 | Email: maricraftexports@gmail.com | Instagram:
+            Maricraft Exports
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Floating WhatsApp Direct Contact Button -->
+    <a
+      href="https://wa.me/918077898463?text=Hello%20MARICRAFT%20EXPORTS%2C%20I%20would%20like%20to%20inquire%20about%20your%20products."
+      class="whatsapp-float"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat on WhatsApp with MARICRAFT EXPORTS"
+      title="Chat on WhatsApp"
+    >
+      <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script src="/js/app.js"></script>
+  </body>
+</html>
