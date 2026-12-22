@@ -232,21 +232,49 @@ app.post('/api/admin/categories', requireAdmin, uploadCategoryImage.single('imag
   res.status(201).json(newCategory);
 });
 
+// app.delete('/api/admin/categories/:id', requireAdmin, (req, res) => {
+//   const db = readDB();
+//   if (!db.categories) return res.json({ success: true });
+
+//   const catToDelete = db.categories.find(c => c.id === req.params.id);
+//   if (catToDelete && typeof catToDelete.image === 'string' && catToDelete.image.startsWith('/images/categories/')) {
+//     const filePath = path.join(__dirname, 'public', catToDelete.image);
+//     if (fs.existsSync(filePath)) {
+//       fs.unlinkSync(filePath);
+//     }
+//   }
+
+//   db.categories = db.categories.filter(c => c.id !== req.params.id);
+//   writeDB(db);
+//   res.json({ success: true });
+// });
+
+
 app.delete('/api/admin/categories/:id', requireAdmin, (req, res) => {
-  const db = readDB();
-  if (!db.categories) return res.json({ success: true });
+  try {
+    const db = readDB();
 
-  const catToDelete = db.categories.find(c => c.id === req.params.id);
-  if (catToDelete && typeof catToDelete.image === 'string' && catToDelete.image.startsWith('/images/categories/')) {
-    const filePath = path.join(__dirname, 'public', catToDelete.image);
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
+    if (!db.categories) {
+      return res.json({ success: true });
     }
-  }
 
-  db.categories = db.categories.filter(c => c.id !== req.params.id);
-  writeDB(db);
-  res.json({ success: true });
+    // Category delete karo, image filesystem se delete mat karo
+    db.categories = db.categories.filter(
+      c => c.id !== req.params.id
+    );
+
+    writeDB(db);
+
+    res.json({ success: true });
+
+  } catch (err) {
+    console.error('Category Delete Error:', err);
+
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+  }
 });
 
 app.post('/api/admin/login', (req, res) => {
