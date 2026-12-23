@@ -1,4 +1,6 @@
+
 require('dotenv').config();
+
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
@@ -6,76 +8,190 @@ const nodemailer = require('nodemailer');
 const cors = require('cors');
 const multer = require('multer');
 
+async function blobPut(...args) {
+  const { put } = await import('@vercel/blob');
+  return put(...args);
+}
+
+async function blobGet(...args) {
+  const { get } = await import('@vercel/blob');
+  return get(...args);
+}
+
+async function blobDel(...args) {
+  const { del } = await import('@vercel/blob');
+  return del(...args);
+}
+
 const app = express();
 const PORT = process.env.PORT || 3000;
+
 const DB_PATH = path.join(__dirname, 'data', 'db.json');
-const BLOG_UPLOAD_DIR = path.join(__dirname, 'public', 'images', 'blogs');
+const DB_BLOB_PATH = 'database/db.json';
 
-const CATEGORY_UPLOAD_DIR = path.join(__dirname, 'public', 'images', 'categories');
-// fs.mkdirSync(CATEGORY_UPLOAD_DIR, { recursive: true });
-
-const categoryStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, CATEGORY_UPLOAD_DIR),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const safeBase = path
-      .basename(file.originalname, ext)
-      .toLowerCase()
-      .replace(/[^a-z0-9-_]/g, '-');
-    cb(null, `cat-${Date.now()}-${safeBase}${ext}`);
-  }
-});
-
-const uploadCategoryImage = multer({
-  storage: categoryStorage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
-    cb(null, allowed.includes(file.mimetype));
-  }
-});
+const PRIVATE_BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
+const PUBLIC_BLOB_TOKEN = process.env.IMAGES_READ_WRITE_TOKEN;
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Ensure data directory and blog upload directory exist
-if (!fs.existsSync(path.join(__dirname, 'data'))) {
-  fs.mkdirSync(path.join(__dirname, 'data'));
-}
-// fs.mkdirSync(BLOG_UPLOAD_DIR, { recursive: true });
-
-function readDB() {
-  return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
-}
-
-function writeDB(data) {
-  fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), 'utf8');
-}
-
-// Multer storage for blog cover image uploads
-const blogStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, BLOG_UPLOAD_DIR),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const safeBase = path
-      .basename(file.originalname, ext)
-      .toLowerCase()
-      .replace(/[^a-z0-9-_]/g, '-');
-    cb(null, `blog-${Date.now()}-${safeBase}${ext}`);
-  }
-});
-
-const uploadBlogImage = multer({
-  storage: blogStorage,
+// Vercel filesystem is read-only, so uploads stay in memory.
+const imageUpload = multer({
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
-    cb(null, allowed.includes(file.mimetype));
+
+    if (!allowed.includes(file.mimetype)) {
+      return cb(new Error('Only JPG, PNG and WEBP images are allowed.'));
+    }
+
+    cb(null, true);
   }
 });
 
-// Nodemailer SMTP Transporter for maricraftexports@gmail.com
+const uploadCategoryImage = imageUpload;
+const uploadBlogImage = imageUpload;
+
+function requireStorageConfig() {
+  if (!PRIVATE_BLOB_TOKEN || !PUBLIC_BLOB_TOKEN) {
+    throw new Error(
+      'Blob configuration missing. Check BLOB_READ_WRITE_TOKEN and IMAGES_READ_WRITE_TOKEN.'
+    );
+  }
+}
+
+async function readDB() {
+  requireStorageConfig();
+
+  const result = await blobGet(DB_BLOB_PATH, {
+    access: 'private',
+    token: PRIVATE_BLOB_TOKEN,
+    useCache: false
+  });
+
+  if (result && result.statusCode === 200 && result.stream) {
+    const json = await new Response(result.stream).text();
+    return JSON.parse(json);
+  }
+
+  // First deployment fallback.
+  if (fs.existsSync(DB_PATH)) {
+    return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
+  }
+
+  return {
+    categories: [],
+    products: [],
+    blogs: [],
+    inquiries: []
+  };
+}
+
+async function writeDB(data) {
+  requireStorageConfig();
+
+  await blobPut(
+    DB_BLOB_PATH,
+    JSON.stringify(data, null, 2),
+    {
+      access: 'private',
+      token: PRIVATE_BLOB_TOKEN,
+      contentType: 'application/json',
+      allowOverwrite: true
+    }
+  );
+}
+
+function safeFileBase(name = 'image') {
+  return path.basename(name, path.extname(name))
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]/g, '-') || 'image';
+}
+
+function extensionForMime(mime) {
+  return {
+    'image/jpeg': '.jpg',
+    'image/png': '.png',
+    'image/webp': '.webp'
+  }[mime] || '.jpg';
+}
+
+async function uploadPublicImage(
+  buffer,
+  contentType,
+  originalName,
+  folder
+) {
+  requireStorageConfig();
+
+  const ext = extensionForMime(contentType);
+  const base = safeFileBase(originalName || 'image');
+
+  const blob = await blobPut(
+    `${folder}/${Date.now()}-${base}${ext}`,
+    buffer,
+    {
+      access: 'public',
+      token: PUBLIC_BLOB_TOKEN,
+      contentType,
+      addRandomSuffix: true
+    }
+  );
+
+  return blob.url;
+}
+
+async function resolveProductImage(image) {
+  if (!image || typeof image !== 'string') return '';
+
+  if (!image.startsWith('data:image/')) {
+    return image;
+  }
+
+  const match = image.match(
+    /^data:(image\/(?:jpeg|png|webp));base64,([\s\S]+)$/i
+  );
+
+  if (!match) {
+    throw new Error('Product image must be JPG, PNG or WEBP.');
+  }
+
+  const contentType = match[1].toLowerCase();
+  const buffer = Buffer.from(match[2], 'base64');
+
+  if (!buffer.length || buffer.length > 5 * 1024 * 1024) {
+    throw new Error('Product image is empty or larger than 5 MB.');
+  }
+
+  return uploadPublicImage(
+    buffer,
+    contentType,
+    'product-image',
+    'products'
+  );
+}
+
+async function deletePublicImageIfOwned(imageUrl) {
+  if (
+    typeof imageUrl !== 'string' ||
+    !imageUrl.includes('.public.blob.vercel-storage.com/')
+  ) {
+    return;
+  }
+
+  try {
+    await blobDel(imageUrl, {
+      token: PUBLIC_BLOB_TOKEN
+    });
+  } catch (err) {
+    console.error('Blob image cleanup failed:', err.message);
+  }
+}
+
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
@@ -84,60 +200,87 @@ const transporter = nodemailer.createTransport({
   }
 });
 
-// Simple Admin Token Middleware
-const ADMIN_TOKEN = 'maricraft_secret_session_token_2026';
 function requireAdmin(req, res, next) {
-  const token = req.headers['x-admin-token'];
-  if (token === ADMIN_TOKEN) {
+  if (!ADMIN_TOKEN) {
+    return res.status(503).json({
+      error: 'Admin authentication is not configured. Add ADMIN_TOKEN in Vercel environment variables.'
+    });
+  }
+
+  if (req.headers['x-admin-token'] === ADMIN_TOKEN) {
     return next();
   }
-  return res.status(401).json({ error: 'Unauthorized admin access' });
+
+  return res.status(401).json({
+    error: 'Unauthorized admin access'
+  });
+}
+
+function asyncRoute(handler) {
+  return (req, res, next) => {
+    Promise.resolve(handler(req, res, next)).catch(next);
+  };
 }
 
 // ================= PUBLIC API ROUTES =================
 
-// Get all products (optionally filter by category or search)
-
-app.get('/api/categories', (req, res) => {
-  const db = readDB();
+app.get('/api/categories', asyncRoute(async (req, res) => {
+  const db = await readDB();
   res.json(db.categories || []);
-});
+}));
 
-app.get('/api/products', (req, res) => {
-  const db = readDB();
-  let products = db.products;
+app.get('/api/products', asyncRoute(async (req, res) => {
+  const db = await readDB();
+
+  let products = db.products || [];
+
   const { category, search } = req.query;
 
   if (category && category !== 'all') {
     products = products.filter(p => p.category === category);
   }
+
   if (search) {
-    const q = search.toLowerCase();
-    products = products.filter(
-      p =>
-        p.name.toLowerCase().includes(q) ||
-        p.sku.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q)
+    const q = String(search).toLowerCase();
+
+    products = products.filter(p =>
+      String(p.name || '').toLowerCase().includes(q) ||
+      String(p.sku || '').toLowerCase().includes(q) ||
+      String(p.description || '').toLowerCase().includes(q)
     );
   }
+
   res.json(products);
-});
+}));
 
-// Get all blog posts
-app.get('/api/blogs', (req, res) => {
-  const db = readDB();
-  res.json(db.blogs);
-});
+app.get('/api/blogs', asyncRoute(async (req, res) => {
+  const db = await readDB();
+  res.json(db.blogs || []);
+}));
 
-// Submit Quote or General Contact Inquiry
-app.post('/api/inquiries', async (req, res) => {
-  const { type, productName, productSku, name, phone, email, quantity, address, comments } = req.body;
+app.post('/api/inquiries', asyncRoute(async (req, res) => {
+  const {
+    type,
+    productName,
+    productSku,
+    name,
+    phone,
+    email,
+    quantity,
+    address,
+    comments
+  } = req.body;
 
   if (!name || !phone || !email) {
-    return res.status(400).json({ error: 'Name, Phone, and Email are required.' });
+    return res.status(400).json({
+      error: 'Name, Phone, and Email are required.'
+    });
   }
 
-  const db = readDB();
+  const db = await readDB();
+
+  db.inquiries = db.inquiries || [];
+
   const newInquiry = {
     id: 'INQ-' + Date.now().toString().slice(-6),
     type: type || 'Product Quote',
@@ -149,38 +292,42 @@ app.post('/api/inquiries', async (req, res) => {
     quantity: quantity || 'N/A',
     address: address || 'Not specified',
     comments: comments || '',
-    date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+    date: new Date().toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    })
   };
 
   db.inquiries.unshift(newInquiry);
-  writeDB(db);
 
-  // Send Email Notification to maricraftexports@gmail.com if configured
+  await writeDB(db);
+
   let emailSent = false;
-  if (process.env.EMAIL_APP_PASSWORD && process.env.EMAIL_APP_PASSWORD !== 'your_16_char_gmail_app_password_here') {
+
+  if (process.env.EMAIL_APP_PASSWORD) {
     try {
       await transporter.sendMail({
-        from: `"MARICRAFT EXPORTS Web" <${process.env.EMAIL_USER}>`,
+        from: `"MARICRAFT EXPORTS Web" <${process.env.EMAIL_USER || 'maricraftexports@gmail.com'}>`,
         to: 'maricraftexports@gmail.com',
         replyTo: email,
         subject: `New ${newInquiry.type}: ${newInquiry.productName} (${newInquiry.name})`,
         html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; border: 1px solid #d4af37; padding: 20px;">
-            <h2 style="color: #8a6d1c; border-bottom: 1px solid #eee; padding-bottom: 10px;">MARICRAFT EXPORTS — New Customer Inquiry</h2>
+          <div style="font-family:Arial,sans-serif;max-width:600px;border:1px solid #d4af37;padding:20px;">
+            <h2>MARICRAFT EXPORTS — New Customer Inquiry</h2>
             <p><strong>Inquiry ID:</strong> ${newInquiry.id}</p>
             <p><strong>Type:</strong> ${newInquiry.type}</p>
             <p><strong>Product:</strong> ${newInquiry.productName} (${newInquiry.productSku})</p>
-            <p><strong>Customer Name:</strong> ${newInquiry.name}</p>
-            <p><strong>Phone / WhatsApp:</strong> ${newInquiry.phone}</p>
+            <p><strong>Customer:</strong> ${newInquiry.name}</p>
+            <p><strong>Phone:</strong> ${newInquiry.phone}</p>
             <p><strong>Email:</strong> ${newInquiry.email}</p>
-            <p><strong>Required Quantity:</strong> ${newInquiry.quantity}</p>
-            <p><strong>Shipping Address:</strong> ${newInquiry.address}</p>
-            <p><strong>Comments / Specifications:</strong><br/>${newInquiry.comments}</p>
-            <hr style="border: none; border-top: 1px solid #eee; margin-top: 20px;" />
-            <p style="font-size: 12px; color: #666;">MARICRAFT EXPORTS | WhatsApp: +91-8077898463 | Instagram: MARICRAFT exports</p>
+            <p><strong>Quantity:</strong> ${newInquiry.quantity}</p>
+            <p><strong>Address:</strong> ${newInquiry.address}</p>
+            <p><strong>Comments:</strong><br/>${newInquiry.comments}</p>
           </div>
         `
       });
+
       emailSent = true;
     } catch (err) {
       console.error('SMTP Email Error:', err.message);
@@ -192,120 +339,155 @@ app.post('/api/inquiries', async (req, res) => {
     inquiry: newInquiry,
     emailSent
   });
-});
+}));
 
 // ================= ADMIN API ROUTES =================
 
-app.post('/api/admin/categories', requireAdmin, uploadCategoryImage.single('image'), (req, res) => {
-  const { name, slug, description, image } = req.body;
-  if (!name) {
-    return res.status(400).json({ error: 'Category name is required.' });
-  }
+app.post(
+  '/api/admin/categories',
+  requireAdmin,
+  uploadCategoryImage.single('image'),
+  asyncRoute(async (req, res) => {
+    const { name, slug, description, image } = req.body;
 
-  const db = readDB();
-  if (!db.categories) db.categories = [];
-
-  const finalSlug = (slug || name)
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-
-  if (db.categories.some(c => c.slug === finalSlug)) {
-    return res.status(400).json({ error: 'A category with this slug already exists.' });
-  }
-
-  const uploadedImage = req.file ? `/images/categories/${req.file.filename}` : image;
-
-  const newCategory = {
-    id: 'cat-' + Date.now(),
-    name: name.trim(),
-    slug: finalSlug,
-    image:
-      uploadedImage ||
-      'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80',
-    description: description ? description.trim() : 'Handcrafted export-grade collection by MARICRAFT EXPORTS.'
-  };
-
-  db.categories.push(newCategory);
-  writeDB(db);
-  res.status(201).json(newCategory);
-});
-
-// app.delete('/api/admin/categories/:id', requireAdmin, (req, res) => {
-//   const db = readDB();
-//   if (!db.categories) return res.json({ success: true });
-
-//   const catToDelete = db.categories.find(c => c.id === req.params.id);
-//   if (catToDelete && typeof catToDelete.image === 'string' && catToDelete.image.startsWith('/images/categories/')) {
-//     const filePath = path.join(__dirname, 'public', catToDelete.image);
-//     if (fs.existsSync(filePath)) {
-//       fs.unlinkSync(filePath);
-//     }
-//   }
-
-//   db.categories = db.categories.filter(c => c.id !== req.params.id);
-//   writeDB(db);
-//   res.json({ success: true });
-// });
-
-
-app.delete('/api/admin/categories/:id', requireAdmin, (req, res) => {
-  try {
-    const db = readDB();
-
-    if (!db.categories) {
-      return res.json({ success: true });
+    if (!name) {
+      return res.status(400).json({
+        error: 'Category name is required.'
+      });
     }
 
-    // Category delete karo, image filesystem se delete mat karo
-    db.categories = db.categories.filter(
-      c => c.id !== req.params.id
-    );
+    const db = await readDB();
 
-    writeDB(db);
+    db.categories = db.categories || [];
 
-    res.json({ success: true });
+    const finalSlug = (slug || name)
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
 
-  } catch (err) {
-    console.error('Category Delete Error:', err);
+    if (db.categories.some(c => c.slug === finalSlug)) {
+      return res.status(400).json({
+        error: 'A category with this slug already exists.'
+      });
+    }
 
-    res.status(500).json({
-      success: false,
-      error: err.message
+    let uploadedImage = image || '';
+
+    if (req.file) {
+      uploadedImage = await uploadPublicImage(
+        req.file.buffer,
+        req.file.mimetype,
+        req.file.originalname,
+        'categories'
+      );
+    }
+
+    const newCategory = {
+      id: 'cat-' + Date.now(),
+      name: name.trim(),
+      slug: finalSlug,
+      image: uploadedImage ||
+        'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80',
+      description: description
+        ? description.trim()
+        : 'Handcrafted export-grade collection by MARICRAFT EXPORTS.'
+    };
+
+    db.categories.push(newCategory);
+
+    await writeDB(db);
+
+    res.status(201).json(newCategory);
+  })
+);
+
+app.delete('/api/admin/categories/:id', requireAdmin, asyncRoute(async (req, res) => {
+  const db = await readDB();
+
+  db.categories = db.categories || [];
+
+  const old = db.categories.find(
+    c => String(c.id) === String(req.params.id)
+  );
+
+  db.categories = db.categories.filter(
+    c => String(c.id) !== String(req.params.id)
+  );
+
+  await writeDB(db);
+
+  if (old) {
+    await deletePublicImageIfOwned(old.image);
+  }
+
+  res.json({ success: true });
+}));
+
+app.post('/api/admin/login', asyncRoute(async (req, res) => {
+  const { username, password } = req.body;
+
+  const validUser = process.env.ADMIN_USER;
+  const validPass = process.env.ADMIN_PASS;
+
+  if (!ADMIN_TOKEN || !validUser || !validPass) {
+    return res.status(503).json({
+      error: 'Admin credentials are not configured in environment variables.'
     });
   }
-});
-
-app.post('/api/admin/login', (req, res) => {
-  const { username, password } = req.body;
-  const validUser = process.env.ADMIN_USER || 'Admin@maricraft';
-  const validPass = process.env.ADMIN_PASS || 'maricraft2003';
 
   if (username === validUser && password === validPass) {
-    return res.json({ success: true, token: ADMIN_TOKEN });
+    return res.json({
+      success: true,
+      token: ADMIN_TOKEN
+    });
   }
-  return res.status(401).json({ error: 'Invalid admin credentials' });
-});
 
-app.get('/api/admin/inquiries', requireAdmin, (req, res) => {
-  const db = readDB();
-  res.json(db.inquiries);
-});
+  return res.status(401).json({
+    error: 'Invalid admin credentials'
+  });
+}));
 
-app.delete('/api/admin/inquiries/:id', requireAdmin, (req, res) => {
-  const db = readDB();
-  db.inquiries = db.inquiries.filter(i => i.id !== req.params.id);
-  writeDB(db);
+app.get('/api/admin/inquiries', requireAdmin, asyncRoute(async (req, res) => {
+  const db = await readDB();
+  res.json(db.inquiries || []);
+}));
+
+app.delete('/api/admin/inquiries/:id', requireAdmin, asyncRoute(async (req, res) => {
+  const db = await readDB();
+
+  db.inquiries = (db.inquiries || []).filter(
+    i => String(i.id) !== String(req.params.id)
+  );
+
+  await writeDB(db);
+
   res.json({ success: true });
-});
+}));
 
-app.post('/api/admin/products', requireAdmin, (req, res) => {
-  const { name, sku, category, finish, moq, image, description } = req.body;
+app.post('/api/admin/products', requireAdmin, asyncRoute(async (req, res) => {
+  const {
+    name,
+    sku,
+    category,
+    finish,
+    moq,
+    image,
+    description
+  } = req.body;
+
   if (!name || !category) {
-    return res.status(400).json({ error: 'Product name and category are required.' });
+    return res.status(400).json({
+      error: 'Product name and category are required.'
+    });
   }
-  const db = readDB();
+
+  const db = await readDB();
+
+  db.products = db.products || [];
+
+  const imageUrl = await resolveProductImage(image);
+
   const newProduct = {
     id: 'prod-' + Date.now(),
     name,
@@ -313,66 +495,144 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
     category,
     finish: finish || 'Antique Brass',
     moq: moq || '10 Pieces',
-    image:
-      image ||
+    image: imageUrl ||
       'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80',
-    description: description || 'Handcrafted export-grade metalwork by MARICRAFT EXPORTS.'
+    description: description ||
+      'Handcrafted export-grade metalwork by MARICRAFT EXPORTS.'
   };
+
   db.products.unshift(newProduct);
-  writeDB(db);
+
+  await writeDB(db);
+
   res.status(201).json(newProduct);
-});
+}));
 
-app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
-  const db = readDB();
-  db.products = db.products.filter(p => p.id !== req.params.id);
-  writeDB(db);
-  res.json({ success: true });
-});
+app.delete('/api/admin/products/:id', requireAdmin, asyncRoute(async (req, res) => {
+  const db = await readDB();
 
-app.post('/api/admin/blogs', requireAdmin, uploadBlogImage.single('image'), (req, res) => {
-  const { title, category, image, excerpt, content } = req.body;
-  if (!title || !content) {
-    return res.status(400).json({ error: 'Title and content are required.' });
+  db.products = db.products || [];
+
+  const old = db.products.find(
+    p => String(p.id) === String(req.params.id)
+  );
+
+  db.products = db.products.filter(
+    p => String(p.id) !== String(req.params.id)
+  );
+
+  await writeDB(db);
+
+  if (old) {
+    await deletePublicImageIfOwned(old.image);
   }
-  const db = readDB();
-  const uploadedImage = req.file ? `/images/blogs/${req.file.filename}` : image;
 
-  const newBlog = {
-    id: 'blog-' + Date.now(),
-    title,
-    category: category || 'Craftsmanship',
-    date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }),
-    image:
-      uploadedImage ||
-      'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=900&q=80',
-    excerpt: excerpt || content.slice(0, 140) + '...',
-    content
-  };
-  db.blogs.unshift(newBlog);
-  writeDB(db);
-  res.status(201).json(newBlog);
-});
+  res.json({ success: true });
+}));
 
-app.delete('/api/admin/blogs/:id', requireAdmin, (req, res) => {
-  const db = readDB();
-  const blogToDelete = db.blogs.find(b => b.id === req.params.id);
-  if (blogToDelete && typeof blogToDelete.image === 'string' && blogToDelete.image.startsWith('/images/blogs/')) {
-    const filePath = path.join(__dirname, 'public', blogToDelete.image);
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
+app.post(
+  '/api/admin/blogs',
+  requireAdmin,
+  uploadBlogImage.single('image'),
+  asyncRoute(async (req, res) => {
+    const {
+      title,
+      category,
+      image,
+      excerpt,
+      content
+    } = req.body;
+
+    if (!title || !content) {
+      return res.status(400).json({
+        error: 'Title and content are required.'
+      });
     }
+
+    const db = await readDB();
+
+    db.blogs = db.blogs || [];
+
+    let uploadedImage = image || '';
+
+    if (req.file) {
+      uploadedImage = await uploadPublicImage(
+        req.file.buffer,
+        req.file.mimetype,
+        req.file.originalname,
+        'blogs'
+      );
+    } else if (uploadedImage.startsWith('data:image/')) {
+      uploadedImage = await resolveProductImage(uploadedImage);
+    }
+
+    const newBlog = {
+      id: 'blog-' + Date.now(),
+      title,
+      category: category || 'Craftsmanship',
+      date: new Date().toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      }),
+      image: uploadedImage ||
+        'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=900&q=80',
+      excerpt: excerpt || content.slice(0, 140) + '...',
+      content
+    };
+
+    db.blogs.unshift(newBlog);
+
+    await writeDB(db);
+
+    res.status(201).json(newBlog);
+  })
+);
+
+app.delete('/api/admin/blogs/:id', requireAdmin, asyncRoute(async (req, res) => {
+  const db = await readDB();
+
+  db.blogs = db.blogs || [];
+
+  const old = db.blogs.find(
+    b => String(b.id) === String(req.params.id)
+  );
+
+  db.blogs = db.blogs.filter(
+    b => String(b.id) !== String(req.params.id)
+  );
+
+  await writeDB(db);
+
+  if (old) {
+    await deletePublicImageIfOwned(old.image);
   }
-  db.blogs = db.blogs.filter(b => b.id !== req.params.id);
-  writeDB(db);
+
   res.json({ success: true });
+}));
+
+// ================= FRONTEND FALLBACK =================
+
+app.get('*', (req, res) => {
+  res.sendFile(
+    path.join(__dirname, 'public', 'index.html')
+  );
 });
 
-// Fallback to index.html
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+// ================= ERROR HANDLER =================
+
+app.use((err, req, res, next) => {
+  console.error('API Error:', err);
+
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  res.status(500).json({
+    error: err.message || 'Internal server error'
+  });
 });
 
 app.listen(PORT, () => {
-  console.log(`MARICRAFT EXPORTS server running on http://localhost:${PORT}`);
+  console.log(`MARICRAFT EXPORTS server running on port ${PORT}`);
 });
